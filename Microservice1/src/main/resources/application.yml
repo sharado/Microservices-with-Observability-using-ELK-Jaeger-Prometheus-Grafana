@@ -1,0 +1,40 @@
+spring.application.name: microservice1
+
+spring:
+  profiles:
+    active: dev
+  cloud:
+   config:
+     discovery:
+       enabled: true
+       service-id: configserver  # This is the service ID of the config server
+  config:
+    import: "optional:configserver:"   # this is required to import the configuration from the config server , without this the spring config dependency will throw error . We have put the optional:configserver in quotes to avoid the error of not being able to resolve the config server, but it hints to cloud config dependency that we will fetch the config from the config server
+
+eureka:
+  client:
+    fetch-registry : true
+    register-with-eureka: true
+    service-url:
+        defaultZone: ${EUREKA_SERVER_URL:http://localhost:8777/eureka}  # Eureka server URL if available through environment variable it picks that, otherwise defaults to localhost 8777
+
+management:
+  endpoints:
+    web:
+      exposure:
+       include: "*"
+  endpoint:
+    health:
+      show-details: always
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: http://localhost:4318/v1/traces
+# otel:
+#   exporter:
+#     otlp:
+#       endpoint: http://localhost:4318
+
+abc: xyz

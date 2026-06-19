@@ -1,0 +1,57 @@
+spring.application.name: gatewayservice
+
+spring:
+  profiles:
+    active: dev
+  cloud:
+    config:
+      discovery:
+        enabled: true
+        service-id: configserver
+
+# actually first discovery service is required, then our microservice will be able to connect with the config server
+#  service-id defined above, but becoz the configuration property falls under spring , so ket it above for clarity
+eureka:
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone:  ${EUREKA_SERVER_URL:http://localhost:8777/eureka}  # Eureka server URL if available through environment variable it picks that, otherwise defaults to localhost 8777
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: http://localhost:4318/v1/traces
+# otel:
+#   exporter:
+#     otlp:
+#       endpoint: http://localhost:4318
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+    import: "optional:configserver:"
+
+greeting: Hello from Gateway Service in dev profile!
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: local
+    import: "optional:configserver:"
+
+greeting: Hello from Gateway Service in local profile!
